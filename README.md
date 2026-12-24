@@ -27,3 +27,14 @@ npm run dev
 ## 크리스마스 모드
 
 `🎄 크리스마스` 버튼으로 켜고 끈다. 선택은 브라우저에 기억된다 (`src/christmas.js`).
+
+## 같은 케이크에 편지 모으기 (Supabase)
+
+1. [Supabase](https://supabase.com/dashboard)에서 프로젝트를 만든다.
+2. SQL Editor에 `supabase/schema.sql` 전체를 붙여넣고 실행한다.
+3. Authentication 설정에서 **Allow anonymous sign-ins**를 켠다.
+4. Project URL과 publishable(또는 anon) 키를 `src/supabase-config.js`에 넣고 push한다.
+
+- 링크를 아는 사람은 누구나 모든 편지를 읽고 쓸 수 있다. 민감한 내용은 적지 않는다.
+- 삭제는 쓴 사람의 브라우저에서만 된다. 그 밖의 편지는 대시보드의 Table Editor에서 지운다.
+- `.github/workflows/keep-alive.yml`이 3일마다 DB를 읽어 일시정지를 막는다.

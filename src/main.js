@@ -4,7 +4,7 @@ import '@fontsource/gaegu/400.css';
 import './style.css';
 import { createCake } from './cake.js';
 import { createLetterDecoration } from './decorations.js';
-import { loadLetters, addLetter, removeLetter } from './store.js';
+import { store, isShared } from './store.js';
 import { listenForBlow } from './blow.js';
 import { createEffects } from './effects.js';
 import { createChristmas } from './christmas.js';
@@ -91,8 +91,10 @@ function placeDecoration(letter, delay = null) {
   decorations.set(letter.id, deco);
 }
 
+let letters = []; // 저장소가 알려준 최신 편지 목록
+
 function updateCount() {
-  const n = loadLetters().length;
+  const n = letters.length;
   $('#count').textContent = n
     ? `편지 ${n}통 · 초나 장식을 누르면 열려요`
     : '첫 번째 편지를 올려주세요';
@@ -121,26 +123,29 @@ $('#designs').addEventListener('change', (e) => {
 
 $('#write-open').addEventListener('click', () => writeDialog.showModal());
 
-writeForm.addEventListener('submit', (e) => {
+writeForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const data = new FormData(writeForm);
   const author = data.get('author').trim() || '익명';
   const content = data.get('content').trim();
   if (!content) return;
 
-  let letter;
+  const submit = writeForm.querySelector('[type="submit"]');
+  if (submit.disabled) return;
+  submit.disabled = true; // 저장하는 동안 두 번 올라가지 않게
   try {
-    letter = addLetter({ author, content, design: data.get('design') });
-  } catch {
-    alert('편지를 저장하지 못했어요. 브라우저 저장 공간을 확인해주세요.');
-    return;
+    await store.add({ author, content, design: data.get('design') });
+    writeForm.elements.content.value = '';
+    writeForm.elements.author.value = '';
+    writeDialog.close();
+  } catch (error) {
+    console.error(error);
+    alert(isShared
+      ? '편지를 올리지 못했어요. 잠시 후 다시 해주세요.'
+      : '편지를 저장하지 못했어요. 브라우저 저장 공간을 확인해주세요.');
+  } finally {
+    submit.disabled = false;
   }
-  writeForm.elements.content.value = '';
-  writeForm.elements.author.value = '';
-  writeDialog.close();
-  placeDecoration(letter, 250);
-  updateCount();
-  syncBlowToggle();
 });
 
 // ---------- 편지 읽기 / 목록 ----------
@@ -149,25 +154,26 @@ const listDialog = $('#list-dialog');
 let openId = null;
 
 function openLetter(id) {
-  const letter = loadLetters().find((l) => l.id === id);
+  const letter = letters.find((l) => l.id === id);
   if (!letter) return;
   openId = id;
   $('#read-paper').className = `paper ${designId(letter.design)}`;
   $('#read-content').textContent = letter.content;
   $('#read-author').textContent = `From. ${letter.author}`;
   $('#read-date').textContent = new Date(letter.createdAt).toLocaleDateString('ko-KR');
+  $('#read-delete').hidden = !letter.mine; // 남의 편지는 지울 수 없다.
   readDialog.showModal();
 }
 
-$('#read-delete').addEventListener('click', () => {
+$('#read-delete').addEventListener('click', async () => {
   if (!confirm('이 편지를 삭제할까요? 되돌릴 수 없어요.')) return;
-  removeLetter(openId);
-  const deco = decorations.get(openId);
-  if (deco) scene.remove(deco.group);
-  decorations.delete(openId);
-  readDialog.close();
-  updateCount();
-  syncBlowToggle();
+  try {
+    await store.remove(openId);
+    readDialog.close();
+  } catch (error) {
+    console.error(error);
+    alert('삭제하지 못했어요. 잠시 후 다시 해주세요.');
+  }
 });
 
 function span(className, text) {
@@ -178,7 +184,7 @@ function span(className, text) {
 }
 
 $('#list-open').addEventListener('click', () => {
-  const items = loadLetters().reverse().map((letter) => {
+  const items = [...letters].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).map((letter) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'btn flex w-full items-center gap-2.5 rounded-xl text-left';
@@ -415,5 +421,28 @@ renderer.setAnimationLoop((now) => {
   renderer.render(scene, camera);
 });
 
-loadLetters().forEach((letter) => placeDecoration(letter));
-updateCount();
+// ---------- 저장소와 맞추기 ----------
+let loaded = false;
+
+function sync(next) {
+  letters = next;
+  const ids = new Set(next.map((letter) => letter.id));
+  for (const [id, deco] of decorations) {
+    if (ids.has(id)) continue;
+    scene.remove(deco.group);
+    decorations.delete(id);
+  }
+  for (const letter of next) {
+    // 처음 불러온 편지는 그대로 놓고, 새로 온 편지는 위에서 떨어뜨린다.
+    if (!decorations.has(letter.id)) placeDecoration(letter, loaded ? 250 : null);
+  }
+  loaded = true;
+  updateCount();
+  syncBlowToggle(Boolean(stopListening || autoTimer));
+}
+
+$('#count').textContent = '편지를 불러오는 중…';
+store.subscribe(sync).catch((error) => {
+  console.error(error);
+  $('#count').textContent = '편지를 불러오지 못했어요. 새로고침해 주세요';
+});
