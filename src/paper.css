@@ -1,0 +1,146 @@
+/*
+ * 편지지 5종. 그라데이션 무늬는 유틸리티 클래스로 쓰면 읽기 어려워서 CSS로 둔다.
+ * style.css에서 components 레이어로 불러오므로 Tailwind 유틸리티가 우선한다.
+ */
+.paper {
+  --ink: #5a2e36;
+  --line: #0000001f;
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 26px 24px 18px;
+  font-size: 21px;
+  line-height: 32px;
+}
+.paper input { border-bottom: 1px dashed var(--line); }
+.paper ::placeholder { color: var(--ink); opacity: 0.45; }
+
+/* 1. 딸기 체크 */
+.strawberry {
+  background:
+    linear-gradient(#fffdfb, #fffdfb) padding-box,
+    repeating-conic-gradient(#e5435d 0 25%, #ffc9d2 0 50%) 0 0 / 24px 24px border-box;
+  border: 12px solid transparent;
+}
+/* 2. 크라프트 */
+.kraft {
+  --ink: #3f2a14;
+  background:
+    radial-gradient(#0000000f 1px, transparent 1px) 0 0 / 7px 7px,
+    #d3ad7b;
+}
+/* 3. 원고지 */
+.manuscript {
+  --ink: #33302b;
+  --line: #3d8b6455;
+  background: #fbf7e9;
+  border: 2px solid #3d8b64;
+}
+.manuscript textarea, .manuscript #read-content {
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 31px, var(--line) 31px 32px),
+    repeating-linear-gradient(to right, transparent 0 23px, var(--line) 23px 24px);
+  background-attachment: local;
+}
+/* 4. 밤하늘 */
+.night {
+  --ink: #fdf3c8;
+  --line: #ffffff55;
+  background:
+    radial-gradient(circle at 20% 15%, #fff 0 1.5px, transparent 2px),
+    radial-gradient(circle at 75% 30%, #fff 0 1px, transparent 2px),
+    radial-gradient(circle at 45% 70%, #fff8 0 1px, transparent 2px),
+    radial-gradient(circle at 88% 80%, #fff 0 1.5px, transparent 2px),
+    radial-gradient(circle at 10% 88%, #fff8 0 1px, transparent 2px),
+    linear-gradient(160deg, #1b2450, #3d3473);
+}
+/* 5. 핑크 리본 */
+.ribbon {
+  --ink: #7a2946;
+  --line: #d9628655;
+  position: relative;
+  background: repeating-linear-gradient(90deg, #ffdbe6 0 20px, #ffe6ee 20px 40px);
+  border: 3px dashed #e8799a;
+}
+.ribbon::before {
+  content: '🎀';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  font-size: 24px;
+  line-height: 28px;
+}
+
+/* 작은 미리보기(고르기 버튼, 편지함 점)는 테두리를 얇게 */
+.swatch.strawberry { border-width: 6px; }
+.dot.strawberry, .dot.ribbon, .dot.manuscript { border-width: 3px; }
+.swatch.manuscript {
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 11px, #3d8b6455 11px 12px),
+    repeating-linear-gradient(to right, transparent 0 11px, #3d8b6455 11px 12px),
+    #fbf7e9;
+}
+
+/* ---------- 크리스마스 편지지 ---------- */
+.holly, .pine, .snowday { position: relative; }
+.holly::before, .pine::before, .snowday::before, .giftwrap::before {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  font-size: 22px;
+  line-height: 28px;
+  white-space: nowrap;
+}
+/* 1. 홀리 */
+.holly {
+  --ink: #24492f;
+  --line: #2f7d4f55;
+  background: #fbf8ee;
+  border: 6px double #2f7d4f;
+}
+.holly::before { content: '🌿🔴🌿'; font-size: 14px; }
+/* 2. 캔디케인 */
+.candy {
+  --ink: #7a1f2b;
+  --line: #d9364c55;
+  background:
+    linear-gradient(#fffdfb, #fffdfb) padding-box,
+    repeating-linear-gradient(45deg, #d9364c 0 10px, #fff 10px 20px) border-box;
+  border: 12px solid transparent;
+}
+/* 3. 트리 */
+.pine {
+  --ink: #f5f1dc;
+  --line: #ffffff55;
+  background:
+    radial-gradient(circle, #ffd54a55 1.5px, transparent 2px) 0 0 / 46px 46px,
+    linear-gradient(160deg, #1f5a3a, #0f3524);
+}
+.pine::before { content: '🎄'; }
+/* 4. 눈사람 */
+.snowday {
+  --ink: #1f3a5f;
+  --line: #3b6ea855;
+  background:
+    radial-gradient(circle, #fff 2px, transparent 2.5px) 0 0 / 34px 34px,
+    linear-gradient(#cfe6fb, #eef7ff);
+}
+.snowday::before { content: '⛄'; }
+/* 5. 선물 */
+.giftwrap {
+  --ink: #6b1622;
+  --line: #a3243655;
+  position: relative;
+  background:
+    linear-gradient(#fff6e6, #fff6e6) padding-box,
+    linear-gradient(90deg, transparent calc(50% - 9px), #ffd54a calc(50% - 9px) calc(50% + 9px), transparent calc(50% + 9px)) border-box,
+    linear-gradient(#c22f43, #c22f43) border-box;
+  border: 14px solid transparent;
+}
+.giftwrap::before { content: '🎁'; }
+
+.swatch.holly { border-width: 4px; }
+.swatch.candy, .swatch.giftwrap { border-width: 6px; }
+.dot.holly, .dot.candy, .dot.giftwrap { border-width: 3px; }
+.dot::before { display: none; }

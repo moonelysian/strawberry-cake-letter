@@ -1,0 +1,24 @@
+@import "tailwindcss";
+@import "./paper.css" layer(components);
+
+/* 색과 글꼴은 여기서 바꾼다. 예) bg-berry, text-cocoa */
+@theme {
+  --font-sans: "Gaegu", sans-serif;
+  --color-cocoa: #5a2e36;
+  --color-berry: #e5435d;
+  --color-blush: #efb7c2;
+  --color-milk: #fffafa;
+}
+
+/* 여러 곳에서 반복되는 모양만 클래스로 묶는다. */
+@layer components {
+  .btn {
+    @apply cursor-pointer rounded-full border border-blush bg-white text-cocoa px-3.5 py-1.5 text-[16px] leading-normal;
+  }
+  .btn-primary {
+    @apply border-berry bg-berry text-white;
+  }
+  .modal {
+    @apply m-auto max-h-[calc(100dvh-32px)] w-[min(440px,calc(100vw-32px))] overflow-auto rounded-[20px] bg-milk p-4.5 text-cocoa backdrop:bg-[#46142366];
+  }
+}

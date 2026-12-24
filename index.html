@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>딸기 케이크 편지함</title>
+  </head>
+  <body class="h-dvh overflow-hidden bg-[radial-gradient(circle_at_50%_40%,#ffe9ee,#f7b9c6)] text-cocoa data-xmas:bg-[radial-gradient(circle_at_50%_40%,#34508a,#0f1a38)] data-xmas:text-white">
+    <canvas id="scene" class="block size-full touch-none"></canvas>
+
+    <header class="pointer-events-none fixed top-5 w-full text-center">
+      <h1 class="text-[32px] font-bold">딸기 케이크 편지함</h1>
+      <p id="count" class="text-[19px] opacity-80"></p>
+    </header>
+
+    <div class="fixed bottom-6 flex w-full flex-col items-center gap-3 px-4">
+    <div id="blow-panel" class="hidden flex-col items-center gap-2 text-center">
+      <p id="blow-status" class="text-[22px]" role="status"></p>
+      <button id="blow-manual" type="button" class="btn">버튼으로 끄기</button>
+    </div>
+    <nav class="flex flex-wrap justify-center gap-2.5">
+      <button id="rotate-toggle" type="button" class="btn" aria-pressed="true">회전 멈추기</button>
+      <button id="write-open" type="button" class="btn btn-primary">편지 쓰기</button>
+      <button id="list-open" type="button" class="btn">편지함</button>
+      <button id="blow-toggle" type="button" class="btn">촛불 끄기</button>
+      <button id="xmas-toggle" type="button" class="btn" aria-pressed="false">🎄 크리스마스</button>
+    </nav>
+    </div>
+
+    <dialog id="write-dialog" class="modal">
+      <form id="write-form">
+        <div id="designs" class="mb-3 grid grid-cols-5 gap-2" role="radiogroup" aria-label="편지지 고르기"></div>
+        <div class="paper" id="write-paper">
+          <textarea class="block h-56 w-full resize-none outline-none" name="content" maxlength="500" required placeholder="전하고 싶은 말을 적어주세요"></textarea>
+          <label class="mt-3 block text-right">
+            From.
+            <input class="w-[9em] text-right outline-none" name="author" maxlength="20" placeholder="비우면 익명" autocomplete="off" />
+          </label>
+        </div>
+        <div class="mt-3.5 flex justify-end gap-2">
+          <button type="button" class="btn" data-close>닫기</button>
+          <button type="submit" class="btn btn-primary">케이크에 올리기</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="read-dialog" class="modal">
+      <div class="paper" id="read-paper">
+        <p id="read-content" class="min-h-56 whitespace-pre-wrap wrap-anywhere"></p>
+        <p id="read-author" class="mt-3 text-right"></p>
+        <time id="read-date" class="block text-right text-[15px] opacity-60"></time>
+      </div>
+      <div class="mt-3.5 flex justify-end gap-2">
+        <button type="button" class="btn" id="read-delete">삭제</button>
+        <button type="button" class="btn btn-primary" data-close>닫기</button>
+      </div>
+    </dialog>
+
+    <dialog id="list-dialog" class="modal">
+      <h2 class="mb-2.5 text-[26px] font-bold">편지함</h2>
+      <ul id="letter-list" class="grid gap-2"></ul>
+      <div class="mt-3.5 flex justify-end gap-2">
+        <button type="button" class="btn btn-primary" data-close>닫기</button>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
